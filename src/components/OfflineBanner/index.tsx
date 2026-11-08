@@ -1,17 +1,6 @@
 import { Alert } from 'antd';
 import { useSyncExternalStore } from 'react';
-
-const subscribeOnlineStatus = (callback: () => void) => {
-  window.addEventListener('online', callback);
-  window.addEventListener('offline', callback);
-  return () => {
-    window.removeEventListener('online', callback);
-    window.removeEventListener('offline', callback);
-  };
-};
-
-const getOnlineStatus = () =>
-  typeof navigator === 'undefined' ? true : navigator.onLine;
+import { getOnlineStatus, subscribeOnlineStatus } from '@/utils/onlineStatus';
 
 const OfflineBanner: React.FC = () => {
   const isOnline = useSyncExternalStore(
@@ -32,7 +21,7 @@ const OfflineBanner: React.FC = () => {
         top: 8,
         left: '50%',
         transform: 'translateX(-50%)',
-        zIndex: 10,
+        zIndex: 200,
         maxWidth: 480,
       }}
       title={'当前处于离线状态，部分功能可能不可用'}

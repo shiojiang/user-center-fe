@@ -1,7 +1,7 @@
 import { getIntl } from '@umijs/max';
-
 import { Button, Card, Result } from 'antd';
 import React from 'react';
+import { getOnlineStatus, subscribeOnlineStatus } from '@/utils/onlineStatus';
 
 function isChunkLoadError(error: Error): boolean {
   return (
@@ -83,41 +83,33 @@ export default class ErrorBoundary extends React.Component<
   state: ErrorBoundaryState = {
     hasError: false,
     error: null,
-    isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
+    isOnline: getOnlineStatus(),
     retryCount: 0,
   };
+
+  private unsubscribeOnlineStatus?: () => void;
 
   static getDerivedStateFromError(error: Error): Partial<ErrorBoundaryState> {
     return { hasError: true, error };
   }
 
   componentDidMount() {
-    window.addEventListener('online', this.handleOnline);
-    window.addEventListener('offline', this.handleOffline);
+    this.unsubscribeOnlineStatus = subscribeOnlineStatus(() => {
+      const isOnline = getOnlineStatus();
+      this.setState({ isOnline });
+      if (
+        isOnline &&
+        this.state.hasError &&
+        this.state.error &&
+        isChunkLoadError(this.state.error)
+      ) {
+        window.location.reload();
+      }
+    });
   }
 
   componentWillUnmount() {
-    window.removeEventListener('online', this.handleOnline);
-    window.removeEventListener('offline', this.handleOffline);
-  }
-
-  handleOnline = () => {
-    this.setState({ isOnline: true });
-    if (
-      this.state.hasError &&
-      this.state.error &&
-      isChunkLoadError(this.state.error)
-    ) {
-      window.location.reload();
-    }
-  };
-
-  handleOffline = () => {
-    this.setState({ isOnline: false });
-  };
-
-  componentDidCatch(error: Error, info: React.ErrorInfo) {
-    console.error('[ErrorBoundary]', error, info.componentStack);
+    this.unsubscribeOnlineStatus?.();
   }
 
   handleRetry = () => {

@@ -1,25 +1,32 @@
-import {
-  LogoutOutlined,
-  SettingOutlined,
-  SkinOutlined,
-} from '@ant-design/icons';
+import { LogoutOutlined, SkinOutlined } from '@ant-design/icons';
 import { history, useModel } from '@umijs/max';
 import type { MenuProps } from 'antd';
-import { Spin } from 'antd';
+import { Dropdown, Spin } from 'antd';
+import { createStyles } from 'antd-style';
 import React, { startTransition } from 'react';
 import { outLogin } from '@/services/ant-design-pro/api';
-import HeaderDropdown from '../HeaderDropdown';
 
 type GlobalHeaderRightProps = {
   children?: React.ReactNode;
 };
 
-const menuItems: MenuProps['items'] = [
-  {
-    key: 'settings',
-    icon: <SettingOutlined />,
-    label: '个人设置',
+const useStyles = createStyles(({ token }) => ({
+  dropdown: {
+    [`@media screen and (max-width: ${token.screenXS}px)`]: {
+      width: '100%',
+    },
+    '.ant-dropdown-menu-item .anticon, .ant-dropdown-menu-submenu-title .anticon':
+      {
+        display: 'inline-flex',
+        alignItems: 'center',
+      },
+    '.ant-dropdown-menu-submenu-title .anticon': {
+      color: token.colorTextSecondary,
+    },
   },
+}));
+
+const menuItems: MenuProps['items'] = [
   {
     key: 'theme',
     icon: <SkinOutlined />,
@@ -59,6 +66,7 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({
   children,
 }) => {
   const { initialState, setInitialState } = useModel('@@initialState');
+  const { styles } = useStyles();
 
   const onMenuClick: MenuProps['onClick'] = (event) => {
     const { key } = event;
@@ -71,9 +79,7 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({
     }
     if (key === 'theme') {
       setInitialState((s) => ({ ...s, settingDrawerOpen: true }));
-      return;
     }
-    history.push(`/account/${key}`);
   };
 
   if (!initialState) {
@@ -87,7 +93,8 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({
   }
 
   return (
-    <HeaderDropdown
+    <Dropdown
+      classNames={{ root: styles.dropdown }}
       placement="bottomRight"
       menu={{
         selectedKeys: [],
@@ -97,6 +104,6 @@ export const AvatarDropdown: React.FC<GlobalHeaderRightProps> = ({
       arrow
     >
       {children}
-    </HeaderDropdown>
+    </Dropdown>
   );
 };
