@@ -7,8 +7,6 @@ import {
   StepsForm,
 } from '@ant-design/pro-components';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useIntl } from '@umijs/max';
-
 import { Modal, message } from 'antd';
 import React, { cloneElement, useCallback, useState } from 'react';
 import { updateRule } from '@/services/ant-design-pro/api';
@@ -22,7 +20,6 @@ type UpdateFormProps = {
 const UpdateForm: React.FC<UpdateFormProps> = (props) => {
   const { onOk, values, trigger } = props;
 
-  const intl = useIntl();
   const queryClient = useQueryClient();
 
   const [open, setOpen] = useState(false);
