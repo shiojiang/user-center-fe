@@ -12,7 +12,7 @@ import {
   ProFormCheckbox,
   ProFormText,
 } from '@ant-design/pro-components';
-import { Helmet, useModel } from '@umijs/max';
+import { Helmet, Link, useModel } from '@umijs/max';
 
 import { Alert, App, Tabs } from 'antd';
 import { createStyles } from 'antd-style';
@@ -300,14 +300,15 @@ const Login: React.FC = () => {
             <ProFormCheckbox noStyle name="autoLogin">
               自动登录
             </ProFormCheckbox>
-            <a
+            <Link
+              to="/user/register"
               style={{
                 float: 'right',
                 padding: 0,
               }}
             >
-              忘记密码 ?
-            </a>
+              没有账号？去注册
+            </Link>
           </div>
         </LoginForm>
       </div>

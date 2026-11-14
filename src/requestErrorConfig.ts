@@ -30,14 +30,21 @@ export const errorConfig: RequestConfig = {
   errorConfig: {
     // 错误抛出
     errorThrower: (res) => {
-      const { success, data, errorCode, errorMessage, showType } =
-        res as unknown as ResponseStructure;
-      if (!success) {
-        const error: any = new Error(errorMessage);
-        error.name = 'BizError';
-        error.info = { errorCode, errorMessage, showType, data };
-        throw error; // 抛出自制的错误
+      const response = res as unknown as ResponseStructure;
+      // 后端返回裸数据（如注册接口返回用户 id）时，不套用统一响应约定
+      if (
+        !response ||
+        typeof response !== 'object' ||
+        !('success' in response) ||
+        response.success !== false
+      ) {
+        return;
       }
+      const { data, errorCode, errorMessage, showType } = response;
+      const error: any = new Error(errorMessage);
+      error.name = 'BizError';
+      error.info = { errorCode, errorMessage, showType, data };
+      throw error; // 抛出自制的错误
     },
     // 错误接收及处理
     errorHandler: (error: any, opts: any) => {
