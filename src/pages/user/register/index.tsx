@@ -6,9 +6,8 @@ import { App } from 'antd';
 import { createStyles } from 'antd-style';
 import React from 'react';
 import { Footer } from '@/components';
+import { register } from '@/services/ant-design-pro/api';
 import Settings from '../../../../config/defaultSettings';
-import type { RegisterParams } from './data';
-import { register } from './service';
 
 const useStyles = createStyles(() => {
   return {
@@ -28,7 +27,7 @@ const Register: React.FC = () => {
   const { styles } = useStyles();
   const { message } = App.useApp();
 
-  const handleSubmit = async (values: RegisterParams) => {
+  const handleSubmit = async (values: API.RegisterParams) => {
     try {
       const userId = await register(values);
       if (typeof userId === 'number' && userId > 0) {
@@ -70,7 +69,7 @@ const Register: React.FC = () => {
             },
           }}
           onFinish={async (values) => {
-            await handleSubmit(values as RegisterParams);
+            await handleSubmit(values as API.RegisterParams);
           }}
         >
           <ProFormText
