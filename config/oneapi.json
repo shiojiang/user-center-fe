@@ -144,6 +144,39 @@
       },
       "x-swagger-router-controller": "api"
     },
+    "/api/user/register": {
+      "post": {
+        "tags": ["api"],
+        "description": "注册接口",
+        "operationId": "register",
+        "requestBody": {
+          "description": "注册账号",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "integer",
+                  "format": "int64"
+                }
+              }
+            }
+          }
+        },
+        "x-codegen-request-body-name": "body"
+      },
+      "x-swagger-router-controller": "api"
+    },
     "/api/notices": {
       "summary": "getNotices",
       "description": "NoticeIconItem",
@@ -502,6 +535,21 @@
             "type": "boolean"
           },
           "type": {
+            "type": "string"
+          }
+        }
+      },
+      "RegisterParams": {
+        "required": ["userAccount", "userPassword", "checkPassword"],
+        "type": "object",
+        "properties": {
+          "userAccount": {
+            "type": "string"
+          },
+          "userPassword": {
+            "type": "string"
+          },
+          "checkPassword": {
             "type": "string"
           }
         }
