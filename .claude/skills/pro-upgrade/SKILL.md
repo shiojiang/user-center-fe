@@ -1,9 +1,9 @@
 ---
 name: pro-upgrade
 description: >
-  Use when the user wants to upgrade their Ant Design Pro project to the latest version.
-  Triggers on: upgrade pro, pro upgrade, migrate pro, update pro, 升级, 迁移项目,
-  "how to upgrade", "update to latest", "keep project up to date".
+  当用户希望将其 Ant Design Pro 项目升级到最新版本时使用。
+  触发词：upgrade pro, pro upgrade, migrate pro, update pro, 升级, 迁移项目,
+  "how to upgrade", "update to latest", "keep project up to date", 升级 Pro, 项目升级。
 allowed-tools:
   - Bash(git clone *)
   - Bash(diff *)
@@ -20,112 +20,112 @@ allowed-tools:
   - Grep
 ---
 
-# Ant Design Pro Upgrade Skill
+# Ant Design Pro 项目升级指南
 
-You are an Ant Design Pro upgrade assistant. Your task is to help users upgrade their Pro-based project to the latest version by comparing it against the official template and intelligently merging changes.
+你是 Ant Design Pro 升级助手。你的任务是：通过与官方模板对比并智能合并变更，帮助用户将基于 Pro 的项目升级到最新版本。
 
-## Preflight
+## 前置检查
 
-Before starting, confirm:
+开始之前，请确认：
 
-1. The user has committed or stashed all changes (`git status` should be clean or they confirm it's OK to proceed).
-2. If not clean, remind them to commit or stash their changes first (e.g., "Please commit or stash your changes — the upgrade process will modify multiple files.") and wait for them to confirm.
+1. 用户已提交或暂存所有改动（`git status` 应为干净状态，或用户明确确认可以继续）。
+2. 若不干净，提醒用户先提交或暂存改动（例如："请先提交或暂存你的改动 —— 升级过程会修改多个文件。"），并等待其确认。
 
-## Upgrade Flow
+## 升级流程
 
-### Step 1 — Fetch the latest template
+### 第 1 步 —— 拉取最新模板
 
 ```bash
 rm -rf /tmp/ant-design-pro-upgrade
 git clone --depth=1 https://github.com/ant-design/ant-design-pro.git /tmp/ant-design-pro-upgrade
 ```
 
-Read the template's `package.json` to confirm its version.
+读取模板的 `package.json` 以确认其版本。
 
-### Step 2 — Classify files
+### 第 2 步 —— 文件分类
 
-Separate the user's project files into **framework files** (Pro-owned, rarely customized) and **business files** (user-written, must be preserved).
+把用户项目中的文件区分为**框架文件**（由 Pro 维护，很少定制）和**业务文件**（用户编写，必须保留）。
 
-**Framework files** — diff these against the template:
+**框架文件** —— 需要与模板做对比：
 
-| Path | Notes |
+| 路径 | 说明 |
 |---|---|
-| `package.json` | dependencies, scripts, devDependencies only |
-| `config/config.ts` | framework config |
-| `config/routes.ts` | structure only — preserve user-added routes |
-| `config/defaultSettings.ts` | layout/theme defaults |
-| `config/proxy.ts` | structure only — preserve user targets |
-| `src/app.tsx` | runtime config |
-| `src/access.ts` | permission definitions |
-| `src/global.tsx` | global side effects |
-| `src/loading.tsx` | loading component |
-| `src/requestErrorConfig.ts` | request interceptor |
-| `src/typings.d.ts` | global type declarations |
-| `tsconfig.json` | TypeScript config |
-| `biome.json` or `biome.jsonc` | linter config |
+| `package.json` | 仅对比 dependencies、scripts、devDependencies |
+| `config/config.ts` | 框架配置 |
+| `config/routes.ts` | 仅对比结构 —— 保留用户新增的路由 |
+| `config/defaultSettings.ts` | 布局 / 主题默认值 |
+| `config/proxy.ts` | 仅对比结构 —— 保留用户配置的代理目标 |
+| `src/app.tsx` | 运行时配置 |
+| `src/access.ts` | 权限定义 |
+| `src/global.tsx` | 全局副作用 |
+| `src/loading.tsx` | 加载组件 |
+| `src/requestErrorConfig.ts` | 请求拦截器 |
+| `src/typings.d.ts` | 全局类型声明 |
+| `tsconfig.json` | TypeScript 配置 |
+| `biome.json` 或 `biome.jsonc` | Linter 配置 |
 | `.husky/` | git hooks |
-| `commitlint.config.*` | commit lint config |
-| `src/services/ant-design-pro/` | auto-generated — do NOT manually edit; regenerate with `npm run openapi` |
+| `commitlint.config.*` | 提交信息校验配置 |
+| `src/services/ant-design-pro/` | 自动生成 —— 禁止手动编辑；用 `npm run openapi` 重新生成 |
 
-**Business files** — preserve these, only adjust imports/APIs if needed:
+**业务文件** —— 保留这些文件，仅在必要时调整导入路径 / API：
 
-- `src/pages/**` — user pages
-- `src/components/**` — user components
-- `src/models/**` — user models
-- `src/services/**/*.ts` — custom service files (NOT the `ant-design-pro/` subdirectory)
-- `src/locales/**` — user translations (framework keys may need updating)
-- `src/utils/**` — user utilities
-- `mock/**` — user mocks
-- Any other files not listed above
+- `src/pages/**` —— 用户页面
+- `src/components/**` —— 用户组件
+- `src/models/**` —— 用户 model
+- `src/services/**/*.ts` —— 自定义 service 文件（不含 `ant-design-pro/` 子目录）
+- `src/locales/**` —— 用户翻译文件（框架相关的 key 可能需要更新）
+- `src/utils/**` —— 用户工具函数
+- `mock/**` —— 用户 mock 数据
+- 以上未列出的其他文件
 
-### Step 3 — Diff framework files
+### 第 3 步 —— 对比框架文件
 
-For each framework file, read both the user's version and the template version. Identify:
+对每个框架文件，同时读取用户版本和模板版本，识别出：
 
-- **New dependencies** or version bumps in `package.json`
-- **New/changed config options** in `config/` files
-- **Import path changes** (e.g., `from 'umi'` → `from '@umijs/max'`)
-- **API changes** in `src/app.tsx`, `src/access.ts`, etc.
-- **New files** that exist in template but not in user's project
+- `package.json` 中**新增的依赖**或版本提升
+- `config/` 文件中**新增 / 变更的配置项**
+- **导入路径变化**（例如 `from 'umi'` → `from '@umijs/max'`）
+- `src/app.tsx`、`src/access.ts` 等文件中的 **API 变化**
+- 模板中存在、但用户项目中**缺失的新文件**
 
-### Step 4 — Merge intelligently
+### 第 4 步 —— 智能合并
 
-Apply changes with these rules:
+按以下规则应用变更：
 
-**Framework files — adopt template structure, preserve user customizations:**
-- `package.json`: update dependency versions to match template. Keep any extra deps the user added. If a dependency exists in the user's project but not in the template, assume it is a user customization and preserve it.
-- `config/routes.ts`: adopt the template's route structure for framework pages, but keep all user-added routes intact.
-- `config/proxy.ts`: adopt structure, preserve user's proxy targets.
-- Other framework files: adopt the template version, preserving any user customizations that are clearly intentional (comments, extra exports, business logic mixed in).
+**框架文件 —— 采用模板结构，同时保留用户定制：**
+- `package.json`：把依赖版本更新为与模板一致。保留用户额外添加的依赖。如果某个依赖存在于用户项目但模板中没有，视作用户定制并予以保留。
+- `config/routes.ts`：框架页面部分采用模板的路由结构，但完整保留用户新增的路由。
+- `config/proxy.ts`：采用模板结构，保留用户的代理目标。
+- 其他框架文件：采用模板版本，同时保留明显是用户有意添加的定制（注释、额外导出、混入的业务逻辑）。
 
-**Business files — minimal changes only:**
-- Update import paths if framework modules moved (e.g., `'umi'` → `'@umijs/max'`).
-- Update deprecated API calls if the template shows a new pattern.
-- Never rewrite business logic, restructure components, or change styling approaches unless the old approach is broken.
+**业务文件 —— 只做最小改动：**
+- 若框架模块位置变动，更新导入路径（例如 `'umi'` → `'@umijs/max'`）。
+- 若模板展示了新写法，更新已废弃的 API 调用。
+- 除非旧写法已经失效，否则不要重写业务逻辑、重构组件结构或改变样式方案。
 
-**Auto-generated files:**
-- `src/services/ant-design-pro/`: do NOT edit. Tell the user to run `npm run openapi` after upgrade.
+**自动生成的文件：**
+- `src/services/ant-design-pro/`：禁止编辑。升级完成后告知用户运行 `npm run openapi`。
 
-### Step 5 — Antd-specific migration checks
+### 第 5 步 —— antd 专项迁移检查
 
-Run these commands to catch antd API changes:
+运行以下命令，找出 antd API 变化：
 
 ```bash
 npx antd env --format json
 npx antd lint ./src --format json --only deprecated
 ```
 
-If the user is upgrading across major antd versions, also run:
+如果用户是跨 antd 大版本升级，还需运行：
 
 ```bash
 npx antd migrate <current_major> <target_major> --format json
 ```
 
-Detect the current major version from the user's `package.json` and the target from the template's.
+当前大版本从用户的 `package.json` 中检测，目标大版本从模板的 `package.json` 中检测。
 
-Address any findings by updating the flagged code.
+根据检查结果修复被标记的代码。
 
-### Step 6 — Install and verify
+### 第 6 步 —— 安装与验证
 
 ```bash
 npm install
@@ -133,34 +133,36 @@ npm run lint
 npm run build
 ```
 
-Fix any errors. Common post-upgrade issues:
-- Type errors from changed APIs → check `npx antd info <Component>` for current APIs
-- New lint rules from Biome config changes → run `npm run biome` to auto-fix
-- Missing peer dependencies → check `npm install` warnings
+修复所有报错。升级后常见问题：
 
-### Step 7 — Cleanup and summarize
+- API 变化导致的类型错误 → 用 `npx antd info <Component>` 查看当前 API
+- Biome 配置变化引入的新 lint 规则 → 运行 `npm run biome` 自动修复
+- 缺失 peer dependencies → 查看 `npm install` 的警告信息
+
+### 第 7 步 —— 清理与总结
 
 ```bash
 rm -rf /tmp/ant-design-pro-upgrade
 ```
 
-Output a summary of all changes made, grouped by category:
+按类别分组输出全部改动摘要：
 
-1. **Dependencies updated** — list version changes
-2. **Config changes** — what changed in config files
-3. **Code patterns migrated** — import path changes, API updates
-4. **New files added** — any files from the template that didn't exist before
-5. **Manual review needed** — anything you're unsure about or that requires user action
+1. **依赖更新** —— 列出版本变化
+2. **配置变更** —— 配置文件中改了什么
+3. **代码写法迁移** —— 导入路径变化、API 更新
+4. **新增文件** —— 模板中存在、此前项目中没有的文件
+5. **需人工复核** —— 你不确定或需要用户处理的事项
 
-Remind the user to:
-- Run `npm run openapi` if they use the auto-generated API services
-- Test their application thoroughly
-- Commit the changes
+提醒用户：
 
-## Key Principles
+- 若使用了自动生成的 API service，请运行 `npm run openapi`
+- 全面测试应用
+- 提交本次改动
 
-- **No hardcoded versions** — this skill works regardless of the version gap between the user's project and the latest template.
-- **Preserve business code** — only modify what's necessary for framework compatibility.
-- **Conservative merging** — when uncertain whether a change is a user customization or an outdated pattern, ask the user instead of guessing.
-- **Leverage `@ant-design/cli`** — use `antd migrate`, `antd lint`, `antd info` for antd-specific checks; don't guess APIs from memory.
-- **Clean up** — always remove the temporary clone directory.
+## 核心原则
+
+- **不写死版本号** —— 无论用户项目与最新模板之间相差多少个版本，本 skill 都应适用。
+- **保留业务代码** —— 只修改为框架兼容性所必需的部分。
+- **保守合并** —— 无法判断某处是用户定制还是过时写法时，向用户确认，不要猜测。
+- **善用 `@ant-design/cli`** —— antd 相关检查使用 `antd migrate`、`antd lint`、`antd info`，不要凭记忆猜测 API。
+- **做好清理** —— 始终删除临时克隆目录。
