@@ -8,7 +8,6 @@ import monitorRoutes from './routes/monitor';
 import noticesRoutes from './routes/notices';
 import profileRoutes from './routes/profile';
 import settingsRoutes from './routes/settings';
-import tableRoutes from './routes/table';
 import userRoutes from './routes/user';
 import { corsOrigin } from './utils/cors';
 
@@ -35,7 +34,6 @@ app.get('/api/auth_routes', (c) => {
 // Mount routes under /api
 app.route('/api', userRoutes);
 app.route('/api', dashboardRoutes);
-app.route('/api', tableRoutes);
 app.route('/api', noticesRoutes);
 app.route('/api/monitor', monitorRoutes);
 app.route('/api', errorRoutes);
