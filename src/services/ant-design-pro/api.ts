@@ -53,18 +53,12 @@ export async function getNotices(options?: { [key: string]: any }) {
   });
 }
 
-/** 获取规则列表 GET /api/rule */
-export async function rule(
-  params: {
-    // query
-    /** 当前的页码 */
-    current?: number;
-    /** 页面的容量 */
-    pageSize?: number;
-  },
+/** 搜索用户 GET /api/user/search（后端仅管理员可用，返回脱敏 User 列表） */
+export async function searchUsers(
+  params: { username?: string },
   options?: { [key: string]: any },
 ) {
-  return request<API.RuleList>('/api/rule', {
+  return request<API.CurrentUser[]>('/api/user/search', {
     method: 'GET',
     params: {
       ...params,
@@ -73,35 +67,11 @@ export async function rule(
   });
 }
 
-/** 更新规则 PUT /api/rule */
-export async function updateRule(options?: { [key: string]: any }) {
-  return request<API.RuleListItem>('/api/rule', {
+/** 删除用户 POST /api/user/delete（后端仅管理员可用） */
+export async function deleteUser(id: number, options?: { [key: string]: any }) {
+  return request<boolean>('/api/user/delete', {
     method: 'POST',
-    data: {
-      method: 'update',
-      ...(options || {}),
-    },
-  });
-}
-
-/** 新建规则 POST /api/rule */
-export async function addRule(options?: { [key: string]: any }) {
-  return request<API.RuleListItem>('/api/rule', {
-    method: 'POST',
-    data: {
-      method: 'post',
-      ...(options || {}),
-    },
-  });
-}
-
-/** 删除规则 DELETE /api/rule */
-export async function removeRule(options?: { [key: string]: any }) {
-  return request<Record<string, any>>('/api/rule', {
-    method: 'POST',
-    data: {
-      method: 'delete',
-      ...(options || {}),
-    },
+    params: { id },
+    ...(options || {}),
   });
 }

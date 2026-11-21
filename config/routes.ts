@@ -39,7 +39,7 @@ export default [
       {
         path: '/admin/user-manage',
         name: '用户管理',
-        component: './table-list',
+        component: './admin/UserManage',
       },
     ],
   },
