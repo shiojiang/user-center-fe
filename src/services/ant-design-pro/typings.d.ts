@@ -2,25 +2,21 @@
 /* eslint-disable */
 
 declare namespace API {
+  /** 对齐后端 user 表（com.shio.usercenter.model.domain.User） */
   type CurrentUser = {
-    name?: string;
-    avatar?: string;
-    userid?: string;
-    email?: string;
-    signature?: string;
-    title?: string;
-    group?: string;
-    tags?: { key?: string; label?: string }[];
-    notifyCount?: number;
-    unreadCount?: number;
-    country?: string;
-    access?: string;
-    geographic?: {
-      province?: { label?: string; key?: string };
-      city?: { label?: string; key?: string };
-    };
-    address?: string;
+    id?: number;
+    username?: string;
+    userAccount?: string;
+    avatarUrl?: string;
+    gender?: number;
+    userPassword?: string;
     phone?: string;
+    email?: string;
+    /** 状态 0 - 正常 */
+    userStatus?: number;
+    /** 角色 0 - 普通 1 - 管理员 */
+    userRole?: number;
+    createTime?: string;
   };
 
   type LoginResult = {
@@ -61,11 +57,10 @@ declare namespace API {
     status?: string;
   };
 
+  /** 对齐后端 UserLoginRequest：只接收 userAccount / userPassword */
   type LoginParams = {
     userAccount?: string;
     userPassword?: string;
-    autoLogin?: boolean;
-    type?: string;
   };
 
   type RegisterParams = {

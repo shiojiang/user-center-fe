@@ -5,10 +5,10 @@ describe('access', () => {
   it('should return canAdmin true when user has admin access', () => {
     const initialState = {
       currentUser: {
-        userid: '1',
-        name: 'Admin User',
-        avatar: 'https://example.com/avatar.png',
-        access: 'admin',
+        id: 1,
+        username: 'Admin User',
+        avatarUrl: 'https://example.com/avatar.png',
+        userRole: 1,
       },
     };
 
@@ -20,10 +20,10 @@ describe('access', () => {
   it('should return canAdmin false when user has non-admin access', () => {
     const initialState = {
       currentUser: {
-        userid: '2',
-        name: 'Regular User',
-        avatar: 'https://example.com/avatar.png',
-        access: 'user',
+        id: 2,
+        username: 'Regular User',
+        avatarUrl: 'https://example.com/avatar.png',
+        userRole: 0,
       },
     };
 
@@ -35,9 +35,9 @@ describe('access', () => {
   it('should return canAdmin false when user access is undefined', () => {
     const initialState = {
       currentUser: {
-        userid: '3',
-        name: 'Guest User',
-        avatar: 'https://example.com/avatar.png',
+        id: 3,
+        username: 'Guest User',
+        avatarUrl: 'https://example.com/avatar.png',
       },
     };
 

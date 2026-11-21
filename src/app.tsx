@@ -24,6 +24,8 @@ import { errorConfig } from './requestErrorConfig';
 
 const isDev = process.env.NODE_ENV === 'development';
 const loginPath = '/user/login';
+/** 无需登录态的路径白名单 */
+const publicPaths = [loginPath, '/user/register'];
 
 /**
  * @see https://umijs.org/docs/api/runtime-config#getinitialstate
@@ -40,7 +42,7 @@ export async function getInitialState(): Promise<{
       const msg = await queryCurrentUser({
         skipErrorHandler: true,
       });
-      return msg.data;
+      return msg;
     } catch (_error) {
       const { pathname, search, hash } = history.location;
       history.replace(
@@ -49,13 +51,9 @@ export async function getInitialState(): Promise<{
     }
     return undefined;
   };
-  // 如果不是登录页面，执行
+  // 不在白名单中的页面，需要拉取登录态
   const { location } = history;
-  if (
-    ![loginPath, '/user/register', '/user/register-result'].includes(
-      location.pathname,
-    )
-  ) {
+  if (!publicPaths.includes(location.pathname)) {
     const currentUser = await fetchUserInfo();
     return {
       fetchUserInfo,
@@ -89,15 +87,15 @@ export const layout: RunTimeLayoutConfig = ({
     },
     actionsRender: () => [],
     avatarProps: {
-      src: initialState?.currentUser?.avatar,
-      title: 'ProUser',
+      src: initialState?.currentUser?.avatarUrl,
+      title: initialState?.currentUser?.username,
       render: (_, avatarChildren) => (
         <AvatarDropdown>{avatarChildren}</AvatarDropdown>
       ),
     },
-    // waterMarkProps: {
-    //   content: initialState?.currentUser?.name,
-    // },
+    waterMarkProps: {
+      content: initialState?.currentUser?.username,
+    },
     footerRender: () => <Footer />,
     onPageChange: () => {
       const { location } = history;

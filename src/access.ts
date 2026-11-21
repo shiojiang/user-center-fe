@@ -6,6 +6,7 @@ export default function access(
 ) {
   const { currentUser } = initialState ?? {};
   return {
-    canAdmin: currentUser && currentUser.access === 'admin',
+    // 后端角色：0 - 普通，1 - 管理员
+    canAdmin: currentUser && currentUser.userRole === 1,
   };
 }
