@@ -1,6 +1,3 @@
-// @ts-ignore
-/* eslint-disable */
-
 declare namespace API {
   /** 对齐后端 user 表（com.shio.usercenter.model.domain.User） */
   type CurrentUser = {

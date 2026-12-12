@@ -8,11 +8,11 @@ Ant Design Pro —— 基于 Umi Max v4、antd v6、ProComponents v3 的 React �
 
 `npm start`（开发 + mock）、`npm run dev`（关闭 mock）、`npm run build`（utoopack）、`npm run lint`（Biome + tsc）、`npm run test`（Jest）、`npx antd lint ./src`（antd 专项检查）。
 
-其它命令：`npm run openapi`（重新生成 `src/services/`）、`npm run simple`（**不可撤销** —— 先提交）、`npm run biome`（自动修复）、`npm run tsc`（仅类型检查）。
+其它命令：`npm run simple`（**不可撤销** —— 先提交）、`npm run biome`（自动修复）、`npm run tsc`（仅类型检查）。
 
 ## 关键规则
 
-- **不要手动编辑 `src/services/ant-design-pro/`** —— 该目录为自动生成，用 `npm run openapi` 重新生成
+- **`src/services/ant-design-pro/` 为手写维护** —— 直接编辑该文件，按后端接口同步调整请求与类型
 - **只用 Biome** —— 不用 ESLint，不用 Prettier。提交前 `npm run lint` 和 `npx antd lint ./src` 都必须通过
 - **编写 antd 代码前，务必先执行 `npx antd info <Component>`** —— 不要凭记忆猜 API
 - **`npm run simple` 不可撤销** —— 执行前先提交或新建分支
@@ -26,13 +26,13 @@ Ant Design Pro —— 基于 Umi Max v4、antd v6、ProComponents v3 的 React �
 
 **约定文件**（`src/`）：`app.tsx`（运行时配置 + `getInitialState`）、`access.ts`（权限）、`global.tsx`（副作用）、`loading.tsx`、`typings.d.ts`。
 
-**鉴权**：`getInitialState()` → `GET /api/currentUser`；返回 401 时跳转登录页。`access.ts` 中：`canAdmin = currentUser.access === 'admin'`。mock 凭据：`admin`/`ant.design` 或 `user`/`ant.design`。
+**鉴权**：`getInitialState()` → `GET /api/user/current`（代理转发到后端 `/user/current`）；请求失败时跳转登录页。`access.ts` 中：`canAdmin = currentUser.userRole === 1`（后端角色：0 普通、1 管理员）。
 
 **状态管理**：用 `useModel('filename')` 管理全局 hook（`src/models/`）；用 `useModel('@@initialState')` 管理当前用户与配置。大多数数据加载使用 ProTable 的 `request` 属性；复杂服务端状态用 `@tanstack/react-query`。
 
 **样式优先级**：Tailwind CSS v4（布局）→ antd-style v4 / `createStyles`（主题 token）→ CSS Modules → Less（仅遗留代码）。
 
-**请求**：使用 `@umijs/max` 内置的 `request`，在 `src/requestErrorConfig.ts` 中配置。非自动生成的接口使用页面级的 `service.ts`。
+**请求**：使用 `@umijs/max` 内置的 `request`，在 `src/requestErrorConfig.ts` 中配置。共享接口写在 `src/services/ant-design-pro/api.ts`，页面专属接口可放在页面级 `service.ts`。开发环境下前端路径统一加 `/api` 前缀，由 `config/proxy.ts` 剥除后转发到后端（后端接口本身无 `/api` 前缀）。
 
 **国际化**：`src/locales/` 下有 8 种语言，通过 `useIntl().formatMessage({ id, defaultMessage })` 使用。
 

@@ -84,7 +84,6 @@ npm install                                                # 更新依赖
 | `npm run tsc` | 类型检查（不生成文件） |
 | `npm run i18n-remove` | 移除国际化（locale=zh-CN） |
 | `npm run record` | 录制登录场景请求数据 |
-| `npm run openapi` | 根据 OpenAPI 生成 API 代码 |
 | `npm run simple` | 精简模式（删除示例页面和多余依赖） |
 
 > 💡 `UMI_ENV` 用于切换环境配置，对应 `config/proxy.ts` 中的不同代理规则。
@@ -280,15 +279,7 @@ const data = await request('/api/users', { params: { page: 1 } });
 await request('/api/users', { method: 'POST', data: { name: 'test' } });
 ```
 
-**OpenAPI 代码生成：**
-
-```bash
-npm run openapi
-```
-
-根据 `config/oneapi.json` 自动生成 `src/services/` 下的 API 调用代码。
-
-> 💡 生成后的代码直接用 `import { request } from '@umijs/max'` 发起请求，无需手动封装。
+**API 服务层**：共享接口手写维护在 `src/services/ant-design-pro/api.ts`，直接编辑即可；使用 `@umijs/max` 的 `request` 发起请求。开发环境下前端路径统一加 `/api` 前缀，由 `config/proxy.ts` 剥除后转发到后端。
 
 → 更多内容见 [Umi Max 请求](https://umijs.org/docs/max/request)
 
@@ -502,8 +493,8 @@ npx skills add ant-design/ant-design-pro
 **Q: 如何部署？**
 `npm run build` 生成 `dist/` 目录，部署到任意静态服务器。配置 `publicPath` 处理非根目录部署。`npm run deploy` 会自动构建并发布到 GitHub Pages（推送到 gh-pages 分支）。
 
-**Q: 如何使用 OpenAPI 代码生成？**
-1. 在 `config/config.ts` 配置 `openAPI` 2. 运行 `npm run openapi` 3. 自动生成 `src/services/` 下的代码
+**Q: 如何新增一个 API 接口？**
+直接编辑 `src/services/ant-design-pro/api.ts`，按后端接口补充请求函数与类型；前端路径加 `/api` 前缀走开发代理。
 
 → 更多内容见 [umi FAQ](https://umijs.org/docs/introduce/faq)
 
@@ -546,14 +537,9 @@ npx skills add ant-design/ant-design-pro
 # export default { 'GET /api/my-data': { data: [] } }
 ```
 
-### 生成 API 服务代码
+### 新增 API 服务代码
 
-```bash
-# 1. 编辑 OpenAPI 配置：config/oneapi.json
-# 2. 运行生成命令（覆盖 src/services/ant-design-pro/）
-npm run openapi
-# 3. 不要手动编辑生成代码，改 oneapi.json 重新生成
-```
+在 `src/services/ant-design-pro/api.ts` 中直接编写请求函数，并在 `typings.d.ts` 中补充所需类型。页面专属接口也可放在该页面的 `service.ts` 中。
 
 ### 切换到精简模式
 
@@ -613,7 +599,7 @@ npx skills add ant-design/ant-design-pro
 
 ## 注意事项
 
-- **`src/services/ant-design-pro/`** 为自动生成代码，禁止手动编辑。修改 `config/oneapi.json` 后执行 `npm run openapi` 重新生成
+- **`src/services/ant-design-pro/`** 为手写维护代码，按后端接口直接编辑该文件并同步类型
 - **`npm run simple` 不可逆**：会删除示例页面和多余依赖，执行前务必提交代码
 - **`.umi` 临时目录**：`src/.umi` 由 Umi 自动生成，遇到异常可删除后重启开发服务器
 - **Biome 代替 ESLint**：项目使用 Biome 进行 lint 和格式化，不要安装 ESLint 或 Prettier 插件
