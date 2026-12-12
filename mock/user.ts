@@ -3,41 +3,107 @@ import { waitTime, defaultUser } from './utils';
 
 const { ANT_DESIGN_PRO_ONLY_DO_NOT_USE_IN_YOUR_PRODUCTION } = process.env;
 
-/**
- * 当前用户的权限，如果为空代表没登录
- * current user access， if is '', user need login
- * 如果是 pro 的预览，默认是有权限的
- */
+/** 当前登录态：'' 未登录 / 'admin' / 'user' */
 let access = ANT_DESIGN_PRO_ONLY_DO_NOT_USE_IN_YOUR_PRODUCTION === 'site' ? 'admin' : '';
 
-const getAccess = () => {
-  return access;
-};
+// 与后端 BaseResponse 对齐：code 为 0 表示成功
+const ok = <T>(data: T) => ({ code: 0, data, message: 'ok', description: '' });
+const fail = (code: number, message: string) => ({
+  code,
+  data: null,
+  message,
+  description: '',
+});
+
+const isAdmin = () => access === 'admin';
+const currentRole = () => (access === 'admin' ? 1 : 0);
+
+const mockUsers = [
+  { ...defaultUser, id: 1, username: 'Serati Ma', userAccount: 'admin', userRole: 1 },
+  { ...defaultUser, id: 2, username: 'Regular User', userAccount: 'user', userRole: 0 },
+  { ...defaultUser, id: 3, username: '张三', userAccount: 'zhangsan', userRole: 0 },
+];
+const deletedIds = new Set<number>();
 
 // 代码中会兼容本地 service mock 以及部署站点的静态数据
 export default {
-  // 支持值为 Object 和 Array
-  'GET /api/currentUser': (_req: Request, res: Response) => {
-    if (!getAccess()) {
-      res.status(401).send({
-        data: {
-          isLogin: false,
-        },
-        errorCode: '401',
-        errorMessage: '请先登录！',
-        success: true,
-      });
+  'GET /api/user/current': (_req: Request, res: Response) => {
+    if (!access) {
+      res.send(fail(40100, '未登录'));
       return;
     }
-    res.send({
-      success: true,
-      data: {
+    res.send(
+      ok({
         ...defaultUser,
-        access: getAccess(),
-      },
-    });
+        userAccount: access,
+        userRole: currentRole(),
+      }),
+    );
   },
-  // GET POST 可省略
+
+  'POST /api/user/login': async (req: Request, res: Response) => {
+    const { userPassword, userAccount, type } = req.body;
+    await waitTime(2000);
+    if (userPassword === '123456' && userAccount === 'admin') {
+      access = 'admin';
+      res.send(ok({ ...defaultUser, userAccount, userRole: 1 }));
+      return;
+    }
+    if (userPassword === '123456' && userAccount === 'user') {
+      access = 'user';
+      res.send(ok({ ...defaultUser, userAccount, userRole: 0 }));
+      return;
+    }
+    if (type === 'mobile') {
+      access = 'admin';
+      res.send(ok({ ...defaultUser, userAccount: 'admin', userRole: 1 }));
+      return;
+    }
+    access = '';
+    res.send(fail(40000, '账号或密码错误'));
+  },
+
+  'POST /api/user/logout': (_req: Request, res: Response) => {
+    access = '';
+    res.send(ok(1));
+  },
+
+  'POST /api/user/register': (req: Request, res: Response) => {
+    const { userAccount, userPassword, checkPassword } = req.body;
+    if (!userAccount || !userPassword || userPassword !== checkPassword) {
+      res.send(fail(40000, '请求参数错误'));
+      return;
+    }
+    res.send(ok(mockUsers.length + 1));
+  },
+
+  'GET /api/user/search': (req: Request, res: Response) => {
+    if (!isAdmin()) {
+      res.send(fail(40300, '无权限'));
+      return;
+    }
+    const username = String(req.query.username || '');
+    const users = mockUsers.filter(
+      (u) => !deletedIds.has(u.id) && u.username?.includes(username),
+    );
+    res.send(ok(users));
+  },
+
+  'POST /api/user/delete': (req: Request, res: Response) => {
+    if (!isAdmin()) {
+      res.send(fail(40300, '无权限'));
+      return;
+    }
+    const id = Number(req.query.id);
+    if (!id || id <= 0) {
+      res.send(fail(40000, '请求参数错误'));
+      return;
+    }
+    deletedIds.add(id);
+    res.send(ok(true));
+  },
+
+  // 以下为模板遗留接口，等待 B6 精简时统一清理
   'GET /api/users': [
     {
       key: '1',
@@ -54,52 +120,10 @@ export default {
     {
       key: '3',
       name: 'Joe Black',
-      age: 32,
+      age: 28,
       address: 'Sidney No. 1 Lake Park',
     },
   ],
-  'POST /api/login/account': async (req: Request, res: Response) => {
-    const { userPassword, userAccount, type } = req.body;
-    await waitTime(2000);
-    if (userPassword === '123456' && userAccount === 'admin') {
-      res.send({
-        status: 'ok',
-        type,
-        currentAuthority: 'admin',
-      });
-      access = 'admin';
-      return;
-    }
-    if (userPassword === '123456' && userAccount === 'user') {
-      res.send({
-        status: 'ok',
-        type,
-        currentAuthority: 'user',
-      });
-      access = 'user';
-      return;
-    }
-    if (type === 'mobile') {
-      res.send({
-        status: 'ok',
-        type,
-        currentAuthority: 'admin',
-      });
-      access = 'admin';
-      return;
-    }
-
-    res.send({
-      status: 'error',
-      type,
-      currentAuthority: 'guest',
-    });
-    access = 'guest';
-  },
-  'POST /api/login/outLogin': (_req: Request, res: Response) => {
-    access = '';
-    res.send({ data: {}, success: true });
-  },
   'GET /api/500': (_req: Request, res: Response) => {
     res.status(500).send({
       timestamp: 1513932555104,
