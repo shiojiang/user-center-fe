@@ -23,6 +23,7 @@ export default {
    * @doc https://github.com/chimurai/http-proxy-middleware
    */
   test: {
+    // TODO: 后端地址待确认，当前仍指向模板演示 Worker（无 /user/* 接口）
     // localhost:8000/api/** -> https://pro-api.ant-design-demo.workers.dev/api/**
     '/api/': {
       target: 'https://pro-api.ant-design-demo.workers.dev',

@@ -292,7 +292,7 @@ await request('/api/users', { method: 'POST', data: { name: 'test' } });
 export default function access(initialState: { currentUser?: API.CurrentUser }) {
   const { currentUser } = initialState;
   return {
-    canAdmin: currentUser?.access === 'admin',
+    canAdmin: currentUser?.userRole === 1,
     canUser: !!currentUser,
   };
 }
@@ -444,8 +444,8 @@ npm run test:update         # 更新快照
 ```ts
 // File: mock/user.ts
 export default {
-  'GET /api/currentUser': { name: 'Serati Ma', access: 'admin' },
-  'POST /api/login': (req, res) => { res.end('ok'); },
+  'GET /api/user/current': { data: { id: 1, username: 'Serati Ma', userRole: 1 } },
+  'POST /api/user/login': (req, res) => { res.end('ok'); },
 };
 ```
 

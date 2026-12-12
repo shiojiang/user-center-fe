@@ -48,6 +48,40 @@ describe('requestErrorConfig', () => {
       }).not.toThrow();
     });
 
+    it('should throw when BaseResponse code is non-zero', () => {
+      const response = {
+        code: 40300,
+        data: null,
+        message: '无权限',
+        description: '',
+      };
+
+      expect(() => {
+        errorThrower(response);
+      }).toThrow('无权限');
+    });
+
+    it('should not throw when BaseResponse code is zero', () => {
+      const response = {
+        code: 0,
+        data: { id: 1 },
+        message: 'ok',
+        description: '',
+      };
+
+      expect(() => {
+        errorThrower(response);
+      }).not.toThrow();
+    });
+
+    it('should map NOT_LOGIN code to REDIRECT showType', () => {
+      try {
+        errorThrower({ code: 40100, data: null, message: '未登录' });
+      } catch (error: any) {
+        expect(error.info.showType).toBe(9);
+      }
+    });
+
     it('should throw BizError with correct info', () => {
       const response = {
         success: false,

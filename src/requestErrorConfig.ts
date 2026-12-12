@@ -11,9 +11,12 @@ enum ErrorShowType {
   NOTIFICATION = 3,
   REDIRECT = 9,
 }
-// 与后端约定的响应数据格式
+// 兼容两种响应格式：后端 BaseResponse（code 非 0 为错误）与旧 success 格式
 interface ResponseStructure {
-  success: boolean;
+  code?: number;
+  message?: string;
+  description?: string;
+  success?: boolean;
   data: unknown;
   errorCode?: number;
   errorMessage?: string;
@@ -31,13 +34,26 @@ export const errorConfig: RequestConfig = {
     // 错误抛出
     errorThrower: (res) => {
       const response = res as unknown as ResponseStructure;
-      // 后端返回裸数据（如注册接口返回用户 id）时，不套用统一响应约定
-      if (
-        !response ||
-        typeof response !== 'object' ||
-        !('success' in response) ||
-        response.success !== false
-      ) {
+      if (!response || typeof response !== 'object') {
+        return;
+      }
+
+      // 后端 BaseResponse：code 非 0 视为业务错误（mock / 裸数据无 code 字段时跳过）
+      if ('code' in response && response.code !== 0) {
+        const error: any = new Error(response.message);
+        error.name = 'BizError';
+        error.info = {
+          errorCode: response.code,
+          errorMessage: response.message,
+          showType:
+            response.code === 40100 ? ErrorShowType.REDIRECT : undefined,
+          data: response.data,
+        };
+        throw error;
+      }
+
+      // 兼容旧 success: false 格式（mock 与历史接口）
+      if (response.success !== false) {
         return;
       }
       const { data, errorCode, errorMessage, showType } = response;

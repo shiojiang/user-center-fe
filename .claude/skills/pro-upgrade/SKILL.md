@@ -65,7 +65,7 @@ git clone --depth=1 https://github.com/ant-design/ant-design-pro.git /tmp/ant-de
 | `biome.json` 或 `biome.jsonc` | Linter 配置 |
 | `.husky/` | git hooks |
 | `commitlint.config.*` | 提交信息校验配置 |
-| `src/services/ant-design-pro/` | 自动生成 —— 禁止手动编辑；用 `npm run openapi` 重新生成 |
+| `src/services/ant-design-pro/` | 手写维护 —— 保留用户按后端接口调整的请求函数与类型 |
 
 **业务文件** —— 保留这些文件，仅在必要时调整导入路径 / API：
 
@@ -103,8 +103,8 @@ git clone --depth=1 https://github.com/ant-design/ant-design-pro.git /tmp/ant-de
 - 若模板展示了新写法，更新已废弃的 API 调用。
 - 除非旧写法已经失效，否则不要重写业务逻辑、重构组件结构或改变样式方案。
 
-**自动生成的文件：**
-- `src/services/ant-design-pro/`：禁止编辑。升级完成后告知用户运行 `npm run openapi`。
+**手写维护的文件：**
+- `src/services/ant-design-pro/`：保留用户按后端接口调整的请求函数与类型，不要用模板版本覆盖。
 
 ### 第 5 步 —— antd 专项迁移检查
 
@@ -155,7 +155,6 @@ rm -rf /tmp/ant-design-pro-upgrade
 
 提醒用户：
 
-- 若使用了自动生成的 API service，请运行 `npm run openapi`
 - 全面测试应用
 - 提交本次改动
 

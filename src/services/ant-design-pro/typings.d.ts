@@ -1,4 +1,12 @@
 declare namespace API {
+  /** 对齐后端统一响应 BaseResponse，code 为 0 表示成功 */
+  type BaseResponse<T> = {
+    code: number;
+    data: T;
+    message?: string;
+    description?: string;
+  };
+
   /** 对齐后端 user 表（com.shio.usercenter.model.domain.User） */
   type CurrentUser = {
     id?: number;
