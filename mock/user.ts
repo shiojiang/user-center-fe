@@ -60,7 +60,7 @@ export default {
 
   'POST /api/user/logout': (_req: Request, res: Response) => {
     access = '';
-    res.send(ok(1));
+    res.send(ok(null));
   },
 
   'POST /api/user/register': (req: Request, res: Response) => {

@@ -19,7 +19,7 @@ export async function currentUser(options?: { [key: string]: any }) {
 
 /** 退出登录接口 POST /api/user/logout（代理剥除 /api 后转发到后端 /user/logout） */
 export async function outLogin(options?: { [key: string]: any }) {
-  const res = await request<API.BaseResponse<number>>('/api/user/logout', {
+  const res = await request<API.BaseResponse<null>>('/api/user/logout', {
     method: 'POST',
     ...(options || {}),
   });
