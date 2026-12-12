@@ -42,7 +42,7 @@ export default {
   },
 
   'POST /api/user/login': async (req: Request, res: Response) => {
-    const { userPassword, userAccount, type } = req.body;
+    const { userPassword, userAccount } = req.body;
     await waitTime(2000);
     if (userPassword === '123456' && userAccount === 'admin') {
       access = 'admin';
@@ -52,11 +52,6 @@ export default {
     if (userPassword === '123456' && userAccount === 'user') {
       access = 'user';
       res.send(ok({ ...defaultUser, userAccount, userRole: 0 }));
-      return;
-    }
-    if (type === 'mobile') {
-      access = 'admin';
-      res.send(ok({ ...defaultUser, userAccount: 'admin', userRole: 1 }));
       return;
     }
     access = '';
@@ -103,66 +98,4 @@ export default {
     res.send(ok(true));
   },
 
-  // 以下为模板遗留接口，等待 B6 精简时统一清理
-  'GET /api/users': [
-    {
-      key: '1',
-      name: 'John Brown',
-      age: 32,
-      address: 'New York No. 1 Lake Park',
-    },
-    {
-      key: '2',
-      name: 'Jim Green',
-      age: 42,
-      address: 'London No. 1 Lake Park',
-    },
-    {
-      key: '3',
-      name: 'Joe Black',
-      age: 28,
-      address: 'Sidney No. 1 Lake Park',
-    },
-  ],
-  'GET /api/500': (_req: Request, res: Response) => {
-    res.status(500).send({
-      timestamp: 1513932555104,
-      status: 500,
-      error: 'error',
-      message: 'error',
-      path: '/base/category/list',
-    });
-  },
-  'GET /api/404': (_req: Request, res: Response) => {
-    res.status(404).send({
-      timestamp: 1513932643431,
-      status: 404,
-      error: 'Not Found',
-      message: 'No message available',
-      path: '/base/category/list/2121212',
-    });
-  },
-  'GET /api/403': (_req: Request, res: Response) => {
-    res.status(403).send({
-      timestamp: 1513932555104,
-      status: 403,
-      error: 'Forbidden',
-      message: 'Forbidden',
-      path: '/base/category/list',
-    });
-  },
-  'GET /api/401': (_req: Request, res: Response) => {
-    res.status(401).send({
-      timestamp: 1513932555104,
-      status: 401,
-      error: 'Unauthorized',
-      message: 'Unauthorized',
-      path: '/base/category/list',
-    });
-  },
-
-  'GET /api/login/captcha': async (_req: Request, res: Response) => {
-    await waitTime(2000);
-    return res.json('captcha-xxx');
-  },
 };

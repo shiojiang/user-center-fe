@@ -36,11 +36,6 @@ declare namespace API {
     pageSize?: number;
   };
 
-  type FakeCaptcha = {
-    code?: number;
-    status?: string;
-  };
-
   /** 对齐后端 UserLoginRequest：只接收 userAccount / userPassword */
   type LoginParams = {
     userAccount?: string;

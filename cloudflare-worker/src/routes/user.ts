@@ -23,11 +23,6 @@ app.post('/login/outLogin', (c) => {
   return c.json({ data: {}, success: true });
 });
 
-// Captcha
-app.get('/login/captcha', (c) => {
-  return c.json('captcha-xxx');
-});
-
 // Register
 app.post('/register', (c) => {
   return c.json({ status: 'ok', currentAuthority: 'user', success: true });
