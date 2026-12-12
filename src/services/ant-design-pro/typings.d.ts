@@ -26,8 +26,6 @@ declare namespace API {
 
   type LoginResult = {
     status?: string;
-    type?: string;
-    currentAuthority?: string;
   };
 
   /** TODO: 待后端提供分页接口后使用 */

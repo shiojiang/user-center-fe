@@ -83,7 +83,6 @@ npm install                                                # Update dependencies
 | `npm run test:update` | Update test snapshots |
 | `npm run tsc` | Type check without emitting |
 | `npm run i18n-remove` | Remove i18n wrappers (locale=zh-CN) |
-| `npm run record` | Record request data for login scene |
 | `npm run simple` | Strip demo pages and unused deps |
 
 > 💡 `UMI_ENV` switches environment configs, mapping to different proxy rules in `config/proxy.ts`.
