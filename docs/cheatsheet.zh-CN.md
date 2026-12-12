@@ -72,10 +72,6 @@ npm install                                                # 更新依赖
 | `npm run start:pre` | 预发布环境启动 |
 | `npm run start:test` | 测试环境启动 |
 | `npm run build` | 构建生产产物 |
-| `npm run preview` | 预览已构建产物（需先 `npm run build`，端口 8000） |
-| `npm run preview:build` | 构建并本地预览（端口 8000） |
-| `npm run deploy` | 构建并部署到 GitHub Pages |
-| `npm run analyze` | 构建产物体积分析 |
 | `npm run lint` | 代码检查（Biome + TypeScript） |
 | `npm run biome` | Biome 自动修复 |
 | `npm test` | 运行测试 |
@@ -490,7 +486,7 @@ npx skills add ant-design/ant-design-pro
 然后在项目根目录用 Claude Code 运行 `/pro-upgrade`，AI 会自动对比最新模板并辅助完成升级（依赖、配置、代码模式等），遇到冲突时会保守处理并询问确认。如使用其他 AI 助手，可将 `.claude/skills/pro-upgrade/SKILL.md` 中的内容提供给它。
 
 **Q: 如何部署？**
-`npm run build` 生成 `dist/` 目录，部署到任意静态服务器。配置 `publicPath` 处理非根目录部署。`npm run deploy` 会自动构建并发布到 GitHub Pages（推送到 gh-pages 分支）。
+`npm run build` 生成 `dist/` 目录，部署到任意静态服务器。配置 `publicPath` 处理非根目录部署。
 
 **Q: 如何新增一个 API 接口？**
 直接编辑 `src/services/ant-design-pro/api.ts`，按后端接口补充请求函数与类型；前端路径加 `/api` 前缀走开发代理。

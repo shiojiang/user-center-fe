@@ -61,14 +61,6 @@ export async function register(
   return unwrap(res);
 }
 
-/** 此处后端没有提供注释 GET /api/notices（仅 mock 提供，非 BaseResponse 格式） */
-export async function getNotices(options?: { [key: string]: any }) {
-  return request<API.NoticeIconList>('/api/notices', {
-    method: 'GET',
-    ...(options || {}),
-  });
-}
-
 /** 搜索用户 GET /api/user/search（后端仅管理员可用，返回脱敏 User 列表） */
 export async function searchUsers(
   params: { username?: string },

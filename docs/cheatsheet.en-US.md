@@ -72,10 +72,6 @@ npm install                                                # Update dependencies
 | `npm run start:pre` | Pre-production environment |
 | `npm run start:test` | Test environment |
 | `npm run build` | Build for production |
-| `npm run preview` | Preview built output (run `npm run build` first, port 8000) |
-| `npm run preview:build` | Build and preview (port 8000) |
-| `npm run deploy` | Build and deploy to GitHub Pages |
-| `npm run analyze` | Analyze bundle size |
 | `npm run lint` | Lint (Biome + TypeScript) |
 | `npm run biome` | Auto-fix with Biome |
 | `npm test` | Run tests |
@@ -490,7 +486,7 @@ npx skills add ant-design/ant-design-pro
 Then run `/pro-upgrade` in Claude Code at the project root — AI will auto-diff the latest template and assist your upgrade (deps, config, code patterns, etc.), with conservative handling for ambiguous merges. For other AI assistants, paste the content of `.claude/skills/pro-upgrade/SKILL.md` to them.
 
 **Q: How to deploy?**
-`npm run build` generates `dist/`. Deploy to any static file server. Set `publicPath` for non-root deployments. `npm run deploy` builds and publishes to GitHub Pages automatically (pushes to gh-pages branch).
+`npm run build` generates `dist/`. Deploy to any static file server. Set `publicPath` for non-root deployments.
 
 **Q: How to add a new API endpoint?**
 Edit `src/services/ant-design-pro/api.ts` directly, adding the request function and types for the backend endpoint. Prefix frontend paths with `/api` to go through the dev proxy.

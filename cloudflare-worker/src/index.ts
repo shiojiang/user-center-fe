@@ -4,7 +4,6 @@ import dashboardRoutes from './routes/dashboard';
 import errorRoutes from './routes/errors';
 import listRoutes from './routes/list';
 import monitorRoutes from './routes/monitor';
-import noticesRoutes from './routes/notices';
 import profileRoutes from './routes/profile';
 import settingsRoutes from './routes/settings';
 import userRoutes from './routes/user';
@@ -33,7 +32,6 @@ app.get('/api/auth_routes', (c) => {
 // Mount routes under /api
 app.route('/api', userRoutes);
 app.route('/api', dashboardRoutes);
-app.route('/api', noticesRoutes);
 app.route('/api/monitor', monitorRoutes);
 app.route('/api', errorRoutes);
 app.route('/api', listRoutes);
