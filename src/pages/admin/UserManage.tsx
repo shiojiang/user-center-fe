@@ -31,8 +31,8 @@ const UserManage: React.FC = () => {
       messageApi.success('删除成功');
       actionRef.current?.reload();
     },
-    onError: () => {
-      messageApi.error('删除失败，请重试');
+    onError: (error: any) => {
+      messageApi.error(error?.info?.errorMessage ?? '删除失败，请重试');
     },
   });
 

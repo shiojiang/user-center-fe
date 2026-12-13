@@ -88,6 +88,8 @@ export async function deleteUser(id: number, options?: { [key: string]: any }) {
   const res = await request<API.BaseResponse<boolean>>('/api/user/delete', {
     method: 'POST',
     params: { id },
+    // 业务错误交由用户管理页捕获并展示后端返回的具体原因
+    skipErrorHandler: true,
     ...(options || {}),
   });
   return unwrap(res) ?? false;
