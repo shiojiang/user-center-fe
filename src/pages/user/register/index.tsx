@@ -35,9 +35,9 @@ const Register: React.FC = () => {
         history.push('/user/login');
         return;
       }
-      message.error('注册失败，账号可能已存在');
-    } catch {
       message.error('注册失败，请稍后重试');
+    } catch (error: any) {
+      message.error(error?.info?.errorMessage ?? '注册失败，请稍后重试');
     }
   };
 

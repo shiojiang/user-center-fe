@@ -61,6 +61,19 @@ describe('requestErrorConfig', () => {
       }).toThrow('无权限');
     });
 
+    it('should prefer description over message when BaseResponse code is non-zero', () => {
+      const response = {
+        code: 40000,
+        data: null,
+        message: '请求参数错误',
+        description: '账户不能重复',
+      };
+
+      expect(() => {
+        errorThrower(response);
+      }).toThrow('账户不能重复');
+    });
+
     it('should not throw when BaseResponse code is zero', () => {
       const response = {
         code: 0,
@@ -263,6 +276,45 @@ describe('requestErrorConfig', () => {
       expect(message.error).toHaveBeenCalledWith(
         'Request error, please retry.',
       );
+    });
+  });
+
+  describe('responseInterceptors', () => {
+    // 拦截器注册为普通函数，收窄联合类型以便调用
+    const interceptor = errorConfig.responseInterceptors?.[0] as (response: {
+      data: unknown;
+    }) => unknown;
+
+    it('should throw BizError with description when code is non-zero', () => {
+      expect.assertions(2);
+      try {
+        interceptor({
+          data: {
+            code: 40000,
+            data: null,
+            message: '请求参数错误',
+            description: '账户不能重复',
+          },
+        });
+      } catch (error: any) {
+        expect(error.name).toBe('BizError');
+        expect(error.info.errorMessage).toBe('账户不能重复');
+      }
+    });
+
+    it('should pass through when code is zero', () => {
+      const response = {
+        data: { code: 0, data: 123, message: 'ok', description: '' },
+      };
+
+      expect(() => interceptor(response)).not.toThrow();
+      expect(interceptor(response)).toBe(response);
+    });
+
+    it('should pass through bare data without code field', () => {
+      const response = { data: { id: 1 } };
+
+      expect(() => interceptor(response)).not.toThrow();
     });
   });
 

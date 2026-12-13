@@ -39,6 +39,8 @@ export async function login(
         'Content-Type': 'application/json',
       },
       data: body,
+      // 业务错误交由登录页捕获并展示后端返回的具体原因
+      skipErrorHandler: true,
       ...(options || {}),
     },
   );
@@ -56,6 +58,8 @@ export async function register(
       'Content-Type': 'application/json',
     },
     data: body,
+    // 业务错误交由注册页捕获并展示后端返回的具体原因
+    skipErrorHandler: true,
     ...(options || {}),
   });
   return unwrap(res);

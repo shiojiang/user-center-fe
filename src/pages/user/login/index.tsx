@@ -6,9 +6,9 @@ import {
 } from '@ant-design/pro-components';
 import { Helmet, Link, useModel } from '@umijs/max';
 
-import { Alert, App } from 'antd';
+import { App } from 'antd';
 import { createStyles } from 'antd-style';
-import React, { startTransition, useState } from 'react';
+import React, { startTransition } from 'react';
 import { Footer } from '@/components';
 import { login } from '@/services/ant-design-pro/api';
 import Settings from '../../../../config/defaultSettings';
@@ -45,23 +45,7 @@ const useStyles = createStyles(() => {
   };
 });
 
-const LoginMessage: React.FC<{
-  content: string;
-}> = ({ content }) => {
-  return (
-    <Alert
-      style={{
-        marginBottom: 24,
-      }}
-      title={content}
-      type="error"
-      showIcon
-    />
-  );
-};
-
 const Login: React.FC = () => {
-  const [userLoginState, setUserLoginState] = useState<API.LoginResult>({});
   const { initialState, setInitialState } = useModel('@@initialState');
   const { styles } = useStyles();
   const { message } = App.useApp();
@@ -80,7 +64,7 @@ const Login: React.FC = () => {
 
   const handleSubmit = async (values: API.LoginParams) => {
     try {
-      // 登录：后端成功返回 User 对象，失败返回 null
+      // 登录成功返回 User 对象，失败由后端抛业务异常，在 catch 中展示后端原因
       const msg = await login({
         userAccount: values.userAccount,
         userPassword: values.userPassword,
@@ -92,16 +76,11 @@ const Login: React.FC = () => {
         const urlParams = new URL(window.location.href).searchParams;
         const redirectUrl = getSafeRedirectUrl(urlParams.get('redirect'));
         window.location.href = redirectUrl;
-        return;
       }
-      // 如果失败去设置用户错误信息
-      setUserLoginState({ status: 'error' });
-    } catch {
-      const defaultLoginFailureMessage = '登录失败，请重试！';
-      message.error(defaultLoginFailureMessage);
+    } catch (error: any) {
+      message.error(error?.info?.errorMessage ?? '登录失败，请重试！');
     }
   };
-  const { status } = userLoginState;
 
   return (
     <div className={styles.container}>
@@ -132,7 +111,6 @@ const Login: React.FC = () => {
             await handleSubmit(values as API.LoginParams);
           }}
         >
-          {status === 'error' && <LoginMessage content={'错误的账号和密码'} />}
           <ProFormText
             name="userAccount"
             fieldProps={{
