@@ -150,7 +150,7 @@ const UserManage: React.FC = () => {
         headerTitle="用户管理"
         actionRef={actionRef}
         rowKey="id"
-        // TODO: 待实现分页，当前后端 GET /user/search 返回全量列表，无分页参数
+        // TODO: 待实现分页，当前后端 GET /api/user/search 返回全量列表，无分页参数
         pagination={false}
         search={{ labelWidth: 120 }}
         toolBarRender={() => [<CreateForm key="create" />]}

@@ -5,7 +5,7 @@ function unwrap<T>(response: API.BaseResponse<T> | null): T | undefined {
   return response?.data;
 }
 
-/** 获取当前的用户 GET /api/user/current（代理剥除 /api 后转发到后端 /user/current） */
+/** 获取当前的用户 GET /api/user/current */
 export async function currentUser(options?: { [key: string]: any }) {
   const res = await request<API.BaseResponse<API.CurrentUser>>(
     '/api/user/current',
@@ -17,7 +17,7 @@ export async function currentUser(options?: { [key: string]: any }) {
   return unwrap(res);
 }
 
-/** 退出登录接口 POST /api/user/logout（代理剥除 /api 后转发到后端 /user/logout） */
+/** 退出登录接口 POST /api/user/logout */
 export async function outLogin(options?: { [key: string]: any }) {
   const res = await request<API.BaseResponse<null>>('/api/user/logout', {
     method: 'POST',
@@ -26,7 +26,7 @@ export async function outLogin(options?: { [key: string]: any }) {
   return unwrap(res);
 }
 
-/** 登录接口 POST /api/user/login（代理剥除 /api 后转发到后端 /user/login） */
+/** 登录接口 POST /api/user/login */
 export async function login(
   body: API.LoginParams,
   options?: { [key: string]: any },

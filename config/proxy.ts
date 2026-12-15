@@ -10,12 +10,12 @@
  * @doc https://umijs.org/docs/guides/proxy
  */
 export default {
-  // 本地开发：/api/** -> http://localhost:8080/**（后端接口本身没有 /api 前缀）
+  // 本地开发：/api/** -> http://localhost:8080/api/**（后端已配置 context-path: /api，原样转发）
   dev: {
     '/api/': {
       target: 'http://localhost:8080',
       changeOrigin: true,
-      pathRewrite: { '^/api': '' },
+      // pathRewrite: { '^/api': '' },
     },
   },
   /**
@@ -23,7 +23,7 @@ export default {
    * @doc https://github.com/chimurai/http-proxy-middleware
    */
   test: {
-    // TODO: 后端地址待确认，当前仍指向模板演示 Worker（无 /user/* 接口）
+    // TODO: 后端地址待确认，当前仍指向模板演示 Worker（无 /api/user/* 接口）
     // localhost:8000/api/** -> https://pro-api.ant-design-demo.workers.dev/api/**
     '/api/': {
       target: 'https://pro-api.ant-design-demo.workers.dev',

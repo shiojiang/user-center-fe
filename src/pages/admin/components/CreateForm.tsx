@@ -3,7 +3,7 @@ import { ModalForm, ProFormText } from '@ant-design/pro-components';
 import { Button, message } from 'antd';
 import type { FC } from 'react';
 
-// TODO: 待后端提供新建用户接口后接入（目前只有用户自助注册 POST /user/register）
+// TODO: 待后端提供新建用户接口后接入（目前只有用户自助注册 POST /api/user/register）
 const CreateForm: FC = () => {
   const [messageApi, contextHolder] = message.useMessage();
 

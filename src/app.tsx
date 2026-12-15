@@ -163,7 +163,7 @@ export const layout: RunTimeLayoutConfig = ({
  * @doc https://umijs.org/docs/max/request#配置
  */
 export const request: RequestConfig = {
-  // TODO: 生产环境后端地址待确认，当前仍指向模板演示 Worker（无 /user/* 接口）
+  // TODO: 生产环境后端地址待确认，当前仍指向模板演示 Worker（无 /api/user/* 接口）
   //       确认后替换为真实后端地址，并同步处理跨域与 session cookie
   baseURL: isDev ? '' : 'https://pro-api.ant-design-demo.workers.dev',
   ...errorConfig,

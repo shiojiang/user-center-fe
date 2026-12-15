@@ -274,7 +274,7 @@ const data = await request('/api/users', { params: { page: 1 } });
 await request('/api/users', { method: 'POST', data: { name: 'test' } });
 ```
 
-**API 服务层**：共享接口手写维护在 `src/services/ant-design-pro/api.ts`，直接编辑即可；使用 `@umijs/max` 的 `request` 发起请求。开发环境下前端路径统一加 `/api` 前缀，由 `config/proxy.ts` 剥除后转发到后端。
+**API 服务层**：共享接口手写维护在 `src/services/ant-design-pro/api.ts`，直接编辑即可；使用 `@umijs/max` 的 `request` 发起请求。开发环境下前端路径统一带 `/api` 前缀，由 `config/proxy.ts` 原样转发到后端（后端已配置 `context-path: /api`）。
 
 → 更多内容见 [Umi Max 请求](https://umijs.org/docs/max/request)
 
